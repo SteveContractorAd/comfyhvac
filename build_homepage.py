@@ -65,6 +65,13 @@ def main(src):
     (OUT.parent / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     print(f"Wrote {OUT} ({len(html):,} bytes); removed {n1} GTM script(s), {n2} GTM noscript(s)")
 
+    # GitHub Pages serves the repo root, so keep a root copy in sync with homepage-preview/
+    import shutil
+    shutil.copy2(OUT, HERE / "index.html")
+    shutil.copy2(OUT.parent / "robots.txt", HERE / "robots.txt")
+    shutil.copytree(OUT.parent / "images", HERE / "images", dirs_exist_ok=True)
+    print(f"Synced root copy for GitHub Pages: {HERE / 'index.html'}")
+
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else "live-home.html")

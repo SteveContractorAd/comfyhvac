@@ -530,7 +530,9 @@ gform.initializeOnLoaded( function() {jQuery('#gform_ajax_frame_7').on('load',fu
 #instant-estimate svg{display:inline-block;vertical-align:middle}
 #instant-estimate a{text-decoration:none}
 
-#instant-estimate .ie-wrap{max-width:1160px;margin:0 auto}
+/* Positioned + z-index so the card (and its shadow) paints above #home-top-content,
+   which the theme pulls up 100px over the bottom of this section. */
+#instant-estimate .ie-wrap{max-width:1160px;margin:0 auto;position:relative;z-index:2}
 #instant-estimate .ie-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);background:#fff;border-radius:22px;overflow:hidden;
   box-shadow:0 18px 50px -18px rgba(20,32,74,.35),0 2px 6px rgba(20,32,74,.06)}
 
