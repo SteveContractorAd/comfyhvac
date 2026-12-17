@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comfy Instant Estimate – homepage section mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lobster+Two:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* Comfy brand colors, taken from comfyhvac.com */
+  :root{
+    --navy:#1a2f6b;        /* panel */
+    --navy-2:#273b80;      /* headings on the live site */
+    --blue:#1795da;        /* promo boxes on the live site */
+    --blue-dk:#174798;
+    --red:#e3242b;
+    --ink:#14204a;
+    --muted:#5b6785;
+    --line:#dfe5f1;
+    --bg:#f3f6fb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PT Sans","Helvetica Neue",Helvetica,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+
+  /* ---------- context bars (not part of the section) ---------- */
+  .ctx{background:repeating-linear-gradient(45deg,#eef1f7,#eef1f7 12px,#e6eaf3 12px,#e6eaf3 24px);color:#7a849c;
+       font-size:14px;text-align:center;padding:26px 16px;letter-spacing:.02em}
+  .ctx strong{color:#4b5674}
+
+  /* ================= INSTANT ESTIMATE SECTION ================= */
+  .ie{padding:56px 20px 48px;background:var(--bg)}
+  .ie-wrap{max-width:1160px;margin:0 auto}
+  .ie-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);background:#fff;border-radius:22px;
+           overflow:hidden;box-shadow:0 18px 50px -18px rgba(20,32,74,.35),0 2px 6px rgba(20,32,74,.06)}
+
+  /* left: navy promo panel */
+  .ie-panel{background:var(--navy);color:#fff;display:flex;flex-direction:column}
+  .ie-copy{padding:42px 40px 30px}
+  .ie-eyebrow{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px;letter-spacing:.09em;text-transform:uppercase;color:#dfe6ff}
+  .ie-eyebrow::before{content:"";width:28px;height:4px;border-radius:3px;background:var(--red)}
+  .ie-title{font-size:clamp(36px,4.2vw,50px);line-height:1.02;font-weight:700;margin:14px 0 12px;letter-spacing:-.01em}
+  .ie-title span{font-family:"Lobster Two",cursive;font-weight:700;letter-spacing:0}
+  .ie-sub{font-size:19px;line-height:1.4;color:#d6def7;margin:0 0 22px;max-width:30ch}
+  .ie-pills{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+  .ie-pill{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);font-weight:700;font-size:16px;
+           padding:9px 18px;border-radius:999px}
+  .ie-pill svg{flex:none;color:var(--blue)}
+  .ie-photo{position:relative;margin-top:auto;min-height:230px;background:#5c6474;overflow:hidden}
+  .ie-photo svg{position:absolute;inset:0;width:100%;height:100%}
+  .ie-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 20px 14px;text-align:center;font-weight:700;font-size:16px;
+           background:linear-gradient(transparent,rgba(10,16,36,.82))}
+  .ie-photo .swap{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.9);color:#333;font-size:11px;padding:3px 8px;border-radius:6px}
+
+  /* right: wizard */
+  .ie-tool{padding:34px 40px 30px;display:flex;flex-direction:column}
+  .steps{list-style:none;margin:0 0 6px;padding:0 0 20px;display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
+  .steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--muted);position:relative}
+  .steps li:not(:last-child)::after{content:"";position:absolute;top:17px;left:calc(50% + 22px);right:calc(-50% + 22px);height:2px;background:var(--line)}
+  .steps li.done:not(:last-child)::after{background:var(--blue)}
+  .steps .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid #c9d2e6;background:#fff;color:var(--ink);font-size:15px}
+  .steps li.active{color:var(--blue)}
+  .steps li.active .dot{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 5px rgba(23,149,218,.15)}
+  .steps li.done .dot{background:#e8f4fc;border-color:var(--blue);color:var(--blue)}
+
+  .pane{display:none;padding-top:22px;animation:fade .25s ease}
+  .pane.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .q{font-size:clamp(24px,2.4vw,30px);line-height:1.15;font-weight:700;margin:0 0 6px;color:var(--ink)}
+  .hint{margin:0 0 18px;color:var(--muted);font-size:16px}
+
+  .opts{display:grid;gap:12px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;
+       padding:16px 18px;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+  .opt:hover{border-color:var(--blue);box-shadow:0 6px 18px -8px rgba(23,149,218,.45);transform:translateY(-1px)}
+  .opt:focus-visible{outline:3px solid rgba(23,149,218,.4);outline-offset:2px}
+  .opt.sel{border-color:var(--blue);background:#f2f9fe}
+  .opt .ic{flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--blue)}
+  .opt b{display:block;font-size:19px;color:var(--ink)}
+  .opt small{display:block;color:var(--muted);font-size:15px;line-height:1.3;margin-top:2px}
+  .opt .go{margin-left:auto;color:var(--blue);flex:none}
+
+  .field{display:block;margin-bottom:14px}
+  .field span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+  .field input{width:100%;font:inherit;font-size:18px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,149,218,.15)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .err{color:var(--red);font-size:14px;min-height:18px;margin:-6px 0 8px}
+  .area{font-size:14px;color:var(--muted);margin-top:4px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{font:inherit;font-size:15px;font-weight:700;padding:9px 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+  .chip:hover{border-color:var(--blue)}
+  .chip.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+  .lbl{font-weight:700;font-size:15px;margin:4px 0 8px}
+
+  .nav{display:flex;align-items:center;gap:12px;margin-top:18px}
+  .back{font:inherit;font-weight:700;background:none;border:0;color:var(--muted);cursor:pointer;padding:10px 4px;font-size:16px}
+  .back:hover{color:var(--ink)}
+  .btn{margin-left:auto;font:inherit;font-weight:700;font-size:18px;color:#fff;background:var(--red);border:0;border-radius:999px;
+       padding:13px 28px;cursor:pointer;box-shadow:0 6px 14px -6px rgba(227,36,43,.7)}
+  .btn:hover{filter:brightness(1.06)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .fine{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:12px}
+
+  .result{text-align:center;padding:8px 4px}
+  .result .tag{display:inline-block;background:#e8f4fc;color:var(--blue-dk);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+  .range{font-size:clamp(34px,4vw,46px);font-weight:700;color:var(--navy-2);margin:12px 0 4px}
+  .result p{color:var(--muted);margin:0 auto 18px;max-width:42ch;font-size:16px;line-height:1.45}
+  .result .btn{margin:0}
+  .result .call{display:block;margin-top:14px;font-weight:700;color:var(--blue-dk);text-decoration:none;font-size:17px}
+  .demo{display:inline-block;margin-top:14px;font-size:11px;background:#fff6d6;color:#7a5b00;padding:3px 8px;border-radius:6px}
+
+  .ie-foot{margin-top:auto;padding-top:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+  .ie-foot a{color:var(--blue-dk);font-weight:700;text-decoration:none}
+  .ie-foot a:hover{text-decoration:underline}
+
+  /* ---------- mobile: stacks exactly like the phone reference ---------- */
+  @media (max-width:860px){
+    .ie{padding:24px 12px 32px}
+    .ie-card{grid-template-columns:1fr;border-radius:18px}
+    .ie-copy{padding:26px 22px 22px}
+    .ie-sub{font-size:17px;margin-bottom:16px}
+    .ie-pill{font-size:15px;padding:8px 16px}
+    .ie-photo{min-height:190px;margin-top:0}
+    .ie-tool{padding:20px 16px 22px}
+    .steps li{font-size:12.5px}
+    .steps .dot{width:30px;height:30px;font-size:14px}
+    .steps li:not(:last-child)::after{top:15px;left:calc(50% + 19px);right:calc(-50% + 19px)}
+    .opts.two{grid-template-columns:1fr}
+    .opt{padding:14px}
+    .opt b{font-size:18px}
+    .ie-foot{justify-content:center;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<div class="ctx"><strong>Header + hero</strong> (unchanged)</div>
+
+<!-- =========================================================
+     COMFY INSTANT ESTIMATE  (replaces #promotions-secondary)
+     ========================================================= -->
+<section class="ie" id="instant-estimate" aria-labelledby="ie-title">
+  <div class="ie-wrap">
+    <div class="ie-card">
+
+      <!-- Left: promo panel -->
+      <div class="ie-panel">
+        <div class="ie-copy">
+          <div class="ie-eyebrow">Installation &amp; Replacement</div>
+          <h2 class="ie-title" id="ie-title"><span>Comfy</span> Instant Estimate</h2>
+          <p class="ie-sub">Plan a new HVAC system or water heater for your home.</p>
+          <div class="ie-pills">
+            <span class="ie-pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>See Your Installed Price Range</span>
+            <span class="ie-pill"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No In-Home Visit Needed to Start</span>
+          </div>
+        </div>
+
+        <!-- Swap this illustration for a real Comfy install photo -->
+        <figure class="ie-photo" style="margin:0">
+          <svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse">
+                <rect width="40" height="20" fill="#8a4a3a"/><path d="M0 .5h40M0 10.5h40M.5 0v10M20.5 10v10" stroke="#6e3a2d" stroke-width="1.4"/>
+              </pattern>
+              <pattern id="siding" width="10" height="16" patternUnits="userSpaceOnUse">
+                <rect width="10" height="16" fill="#9aa0aa"/><path d="M0 15.5h10" stroke="#808792" stroke-width="1.5"/>
+              </pattern>
+              <radialGradient id="fan" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3b4048"/><stop offset="1" stop-color="#1e2228"/></radialGradient>
+            </defs>
+            <rect width="290" height="200" fill="url(#brick)"/>
+            <rect x="290" width="310" height="200" fill="url(#siding)"/>
+            <rect y="196" width="600" height="64" fill="#4a4d4f"/>
+            <rect y="196" width="600" height="6" fill="#3a3c3e"/>
+            <g id="unit">
+              <rect x="70" y="86" width="170" height="130" rx="8" fill="#f4f5f6"/>
+              <rect x="70" y="210" width="170" height="8" rx="2" fill="#c9ccd0"/>
+              <circle cx="140" cy="150" r="50" fill="url(#fan)"/>
+              <circle cx="140" cy="150" r="50" fill="none" stroke="#cfd3d8" stroke-width="5"/>
+              <g stroke="#7d848e" stroke-width="2" opacity=".8"><path d="M95 150h90M140 105v90M108 118l64 64M172 118l-64 64"/></g>
+              <circle cx="140" cy="150" r="9" fill="#9ea5ae"/>
+              <rect x="205" y="110" width="24" height="34" rx="2" fill="#f2c84b"/>
+              <circle cx="217" cy="99" r="6" fill="#2f6fb8"/>
+            </g>
+            <use href="#unit" x="290"/>
+            <path d="M355 60v26M340 60h30" stroke="#5f6670" stroke-width="5" fill="none"/>
+          </svg>
+          <figcaption>Heat pump installations · San Ramon, CA</figcaption>
+          <span class="swap">placeholder: use a real Comfy job photo</span>
+        </figure>
+      </div>
+
+      <!-- Right: 5-step estimator -->
+      <div class="ie-tool">
+        <ol class="steps" id="steps" aria-label="Estimate progress">
+          <li class="active"><span class="dot">1</span>Project</li>
+          <li><span class="dot">2</span>ZIP</li>
+          <li><span class="dot">3</span>Equipment</li>
+          <li><span class="dot">4</span>Details</li>
+          <li><span class="dot">5</span>Contact</li>
+        </ol>
+
+        <!-- 1. Project -->
+        <div class="pane on" data-step="1">
+          <h3 class="q">What would you like to install or replace?</h3>
+          <div class="opts">
+            <button class="opt" data-pick="project" data-val="hvac">
+              <span class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4.5 10.2 5 6.6M19.5 13.8 19 17.4M4.5 13.8 5 17.4M19.5 10.2 19 6.6"/></svg></span>
+              <span><b>HVAC system</b><small>Heat pump, air conditioner, furnace or ductless</small></span>
+              <svg class="go" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <button class="opt" data-pick="project" data-val="water">
+              <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2.7c3.6 4.4 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.6 6-11Z"/></svg></span>
+              <span><b>Water heater</b><small>Tank, tankless or heat pump water heater</small></span>
+              <svg class="go" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. ZIP -->
+        <div class="pane" data-step="2">
+          <h3 class="q">Where's the home?</h3>
+          <p class="hint">Pricing varies a little by city and permit fees.</p>
+          <label class="field"><span>ZIP code</span><input id="zip" inputmode="numeric" maxlength="5" placeholder="94583" autocomplete="postal-code"></label>
+          <div class="err" id="zipErr"></div>
+          <div class="area">We serve the East Bay and Tri Valley: San Ramon, Danville, Dublin, Pleasanton, Livermore, Walnut Creek and more.</div>
+          <div class="nav"><button class="back">← Back</button><button class="btn" id="zipNext">Next</button></div>
+        </div>
+
+        <!-- 3. Equipment (filled by script) -->
+        <div class="pane" data-step="3">
+          <h3 class="q" id="eqQ">Which system are you interested in?</h3>
+          <p class="hint">Not sure? Pick “Help me choose” and we'll recommend one.</p>
+          <div class="opts two" id="eqOpts"></div>
+          <div class="nav"><button class="back">← Back</button></div>
+        </div>
+
+        <!-- 4. Details -->
+        <div class="pane" data-step="4">
+          <h3 class="q">A few quick details</h3>
+          <p class="hint">These help us narrow your price range.</p>
+          <div class="lbl" id="sizeLbl">Home size</div>
+          <div class="chips" data-group="size" id="sizeChips"></div>
+          <div class="lbl">Age of current system</div>
+          <div class="chips" data-group="age">
+            <button class="chip">Under 10 yrs</button><button class="chip">10–15 yrs</button><button class="chip">15+ yrs</button><button class="chip">No system now</button>
+          </div>
+          <div class="lbl">When do you want it done?</div>
+          <div class="chips" data-group="when">
+            <button class="chip">ASAP</button><button class="chip">Within a month</button><button class="chip">Just planning</button>
+          </div>
+          <div class="nav"><button class="back">← Back</button><button class="btn" id="detNext" disabled>Next</button></div>
+        </div>
+
+        <!-- 5. Contact -->
+        <form class="pane" data-step="5" id="contactForm" novalidate>
+          <h3 class="q">Where should we send your estimate?</h3>
+          <p class="hint">Your price range shows on the next screen. A copy goes to your inbox.</p>
+          <div class="row">
+            <label class="field"><span>First name</span><input name="first" autocomplete="given-name" required></label>
+            <label class="field"><span>Last name</span><input name="last" autocomplete="family-name"></label>
+          </div>
+          <label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required placeholder="(925) 555-0123"></label>
+          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+          <div class="err" id="cErr"></div>
+          <div class="nav"><button type="button" class="back">← Back</button><button class="btn" type="submit">See My Price Range</button></div>
+          <p class="fine">By submitting, you agree Comfy Heating &amp; Air Conditioning may contact you about your project. No obligation. Final price confirmed after a free on-site check.</p>
+        </form>
+
+        <!-- Result -->
+        <div class="pane" data-step="6">
+          <div class="result">
+            <span class="tag">Your installed price range</span>
+            <div class="range" id="range">$0 – $0</div>
+            <p id="rangeNote">Includes equipment, standard installation, permits and haul-away of your old unit.</p>
+            <button class="btn" type="button">Book My Free In-Home Quote</button>
+            <a class="call" href="tel:8777726639">Or call 877-772-6639</a>
+            <span class="demo">Demo numbers: Comfy to supply real price ranges</span>
+          </div>
+        </div>
+
+        <div class="ie-foot">
+          <span>Financing available on new systems.</span>
+          <a href="https://www.comfyhvac.com/promotions/">Looking for coupons? View all promotions →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="ctx"><strong>“Your Local HVAC Experts in San Ramon, CA!”</strong> section and the rest of the page (unchanged)</div>
+
+<script>
+(function(){
+  const root = document.getElementById('instant-estimate');
+  const panes = [...root.querySelectorAll('.pane')];
+  const dots  = [...root.querySelectorAll('#steps li')];
+  const S = {project:null, zip:'', equip:null, size:null, age:null, when:null};
+
+  // Equipment choices per project. low/high are DEMO numbers: replace with Comfy's real ranges.
+  const EQUIP = {
+    hvac: [
+      {id:'heatpump', t:'Heat pump',          d:'Heats and cools, all electric', low:11000, high:19000},
+      {id:'ac',       t:'Air conditioner',    d:'Central AC, paired with furnace', low:7500,  high:13500},
+      {id:'furnace',  t:'Furnace',            d:'Gas furnace replacement',        low:5500,  high:10500},
+      {id:'ductless', t:'Ductless mini-split',d:'Room or zone comfort',           low:5000,  high:14000},
+      {id:'combo',    t:'AC + furnace',       d:'Full system replacement',        low:12500, high:22000},
+      {id:'unsure',   t:'Help me choose',     d:'We’ll recommend the best fit', low:7500, high:19000}
+    ],
+    water: [
+      {id:'tank',     t:'Tank',               d:'Gas or electric, 40–75 gal', low:2200, high:4200},
+      {id:'tankless', t:'Tankless',           d:'Endless hot water, saves space', low:4200, high:7500},
+      {id:'hpwh',     t:'Heat pump water heater', d:'Most efficient, rebate eligible', low:4500, high:8000},
+      {id:'unsure',   t:'Help me choose',     d:'We’ll recommend the best fit', low:2200, high:7500}
+    ]
+  };
+  const SIZES = {
+    hvac:  ['Under 1,500 sq ft','1,500–2,500 sq ft','2,500–3,500 sq ft','3,500+ sq ft'],
+    water: ['1–2 people','3–4 people','5+ people']
+  };
+
+  let cur = 1;
+  function go(n){
+    cur = n;
+    panes.forEach(p => p.classList.toggle('on', +p.dataset.step === n));
+    dots.forEach((li,i) => {
+      li.classList.toggle('active', i+1 === n);
+      li.classList.toggle('done', i+1 < n);
+    });
+    const f = panes.find(p => +p.dataset.step === n).querySelector('input');
+    if (f && window.matchMedia('(min-width:861px)').matches) f.focus({preventScroll:true});
+  }
+  root.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => go(cur-1)));
+
+  // Step 1
+  root.querySelectorAll('[data-pick="project"]').forEach(b => b.addEventListener('click', () => {
+    S.project = b.dataset.val; S.equip = null; S.size = null;
+    root.querySelectorAll('[data-pick="project"]').forEach(x => x.classList.toggle('sel', x === b));
+    buildEquip(); buildSizes(); go(2);
+  }));
+
+  // Step 2
+  const zip = document.getElementById('zip'), zipErr = document.getElementById('zipErr');
+  zip.addEventListener('input', () => { zip.value = zip.value.replace(/\D/g,''); zipErr.textContent=''; });
+  zip.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('zipNext').click(); });
+  document.getElementById('zipNext').addEventListener('click', () => {
+    if (!/^\d{5}$/.test(zip.value)) { zipErr.textContent = 'Please enter a 5-digit ZIP code.'; return; }
+    S.zip = zip.value; go(3);
+  });
+
+  // Step 3
+  function buildEquip(){
+    document.getElementById('eqQ').textContent =
+      S.project === 'water' ? 'Which water heater are you interested in?' : 'Which system are you interested in?';
+    const box = document.getElementById('eqOpts'); box.innerHTML = '';
+    EQUIP[S.project].forEach(e => {
+      const b = document.createElement('button');
+      b.className = 'opt'; b.type = 'button';
+      b.innerHTML = '<span><b></b><small></small></span>';
+      b.querySelector('b').textContent = e.t; b.querySelector('small').textContent = e.d;
+      b.addEventListener('click', () => {
+        S.equip = e; box.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); go(4);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  // Step 4
+  function buildSizes(){
+    document.getElementById('sizeLbl').textContent = S.project === 'water' ? 'People in the home' : 'Home size';
+    const box = document.getElementById('sizeChips'); box.innerHTML = '';
+    SIZES[S.project].forEach(s => { const c = document.createElement('button'); c.className='chip'; c.type='button'; c.textContent=s; box.appendChild(c); });
+    checkDetails();
+  }
+  root.querySelector('[data-step="4"]').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    const g = c.parentElement.dataset.group;
+    c.parentElement.querySelectorAll('.chip').forEach(x => x.classList.toggle('sel', x === c));
+    S[g] = c.textContent; checkDetails();
+  });
+  function checkDetails(){ document.getElementById('detNext').disabled = !(S.size && S.age && S.when); }
+  document.getElementById('detNext').addEventListener('click', () => go(5));
+
+  // Step 5
+  const form = document.getElementById('contactForm'), cErr = document.getElementById('cErr');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(form));
+    if (!d.first || !/\d{3}.*\d{3}.*\d{4}/.test(d.phone) || !/^\S+@\S+\.\S+$/.test(d.email)) {
+      cErr.textContent = 'Please add your first name, a phone number and a valid email.'; return;
+    }
+    cErr.textContent = '';
+    // TODO on the live site: POST {S, d} to the CRM / lead inbox here.
+    showRange(); go(6);
+  });
+
+  function showRange(){
+    const sizeIdx = SIZES[S.project].indexOf(S.size);
+    const f = 1 + sizeIdx * 0.06;                 // bigger home / household nudges the range up
+    const r = n => '$' + (Math.round(n/100)*100).toLocaleString();
+    document.getElementById('range').textContent = r(S.equip.low*f) + ' – ' + r(S.equip.high*f);
+    document.getElementById('rangeNote').textContent =
+      S.equip.t + ' for ' + S.size.toLowerCase() + ' in ' + S.zip +
+      '. Includes equipment, standard installation, permits and haul-away of your old unit.';
+  }
+})();
+</script>
+</body>
+</html>
